@@ -4,6 +4,14 @@ from pathlib import Path
 from services.task_storage import TaskStorage
 
 
+def test_task_storage_init_creates_base_dir(tmp_path: Path):
+    base_dir = tmp_path / "tasks"
+
+    TaskStorage(base_dir=base_dir)
+
+    assert base_dir.is_dir()
+
+
 def test_create_task_dir_initializes_required_folders_and_manifest(tmp_path: Path):
     storage = TaskStorage(base_dir=tmp_path / "tasks")
 
