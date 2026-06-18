@@ -14,12 +14,14 @@ from pydantic import BaseModel, Field
 from sse_starlette.sse import EventSourceResponse
 
 from agents import CompetitiveAnalysisEngine
+from api.virtual_lab import router as virtual_lab_router
 from config import settings
 from schemas import AnalysisTask, TaskStatus
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api", tags=["analysis"])
+router.include_router(virtual_lab_router)
 
 _tasks: dict[str, AnalysisTask] = {}
 _engines: dict[str, CompetitiveAnalysisEngine] = {}

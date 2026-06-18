@@ -26,6 +26,12 @@ class AgentRole(str, Enum):
 
 
 class TaskStatus(str, Enum):
+    DRAFT = "draft"
+    SOURCES_READY = "sources_ready"
+    NEEDS_CONFIRMATION = "needs_confirmation"
+    RESEARCHING = "researching"
+    DRAFT_READY = "draft_ready"
+    REPORT_READY = "report_ready"
     PENDING = "pending"
     RUNNING = "running"
     COMPLETED = "completed"
@@ -190,3 +196,73 @@ class AnalysisTask(BaseModel):
     report: Optional[CompetitiveReport] = None
     created_at: datetime = Field(default_factory=datetime.now)
     updated_at: datetime = Field(default_factory=datetime.now)
+
+
+DEFAULT_VIRTUAL_LAB_RESEARCH_LOOP = [
+    "进入实验",
+    "理解目标",
+    "实验操作",
+    "即时反馈",
+    "现象观察",
+    "结论沉淀",
+    "数据回收",
+    "付费预留",
+]
+
+
+class VirtualLabResearchTask(BaseModel):
+    """虚拟实验室竞品调研任务"""
+    task_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    query: str = Field(description="用户原始调研需求")
+    competitors: list[str] = Field(default_factory=list)
+    experiment_topic: str = "初中电学：让小灯泡亮起来"
+    focus_dimensions: list[str] = Field(default_factory=list)
+    research_loop: list[str] = Field(
+        default_factory=lambda: list(DEFAULT_VIRTUAL_LAB_RESEARCH_LOOP)
+    )
+    status: TaskStatus = TaskStatus.DRAFT
+    created_at: datetime = Field(default_factory=datetime.now)
+    updated_at: datetime = Field(default_factory=datetime.now)
+
+
+class CompetitorProductProfile(BaseModel):
+    """虚拟实验室竞品产品画像"""
+    name: str
+    positioning: str = ""
+    target_users: list[str] = Field(default_factory=list)
+    scenarios: list[str] = Field(default_factory=list)
+    interaction_notes: list[str] = Field(default_factory=list)
+    ai_data_pricing_notes: list[str] = Field(default_factory=list)
+    evidence_level: str = "待验证"
+
+
+class ExperimentLearningLoop(BaseModel):
+    """单次实验学习闭环拆解"""
+    experiment_topic: str
+    steps: list[str] = Field(default_factory=lambda: list(DEFAULT_VIRTUAL_LAB_RESEARCH_LOOP))
+    strongest_reference: str = ""
+    weakest_gap: str = ""
+
+
+class TechnicalFeasibility(BaseModel):
+    """技术底座可行性判断"""
+    recommended_stack: list[str] = Field(default_factory=list)
+    implementation_notes: list[str] = Field(default_factory=list)
+    risks: list[str] = Field(default_factory=list)
+    solo_mvp_fit: str = "谨慎"
+
+
+class VirtualLabResearchReport(BaseModel):
+    """虚拟实验室竞品调研报告"""
+    report_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    task_id: str
+    title: str
+    query: str
+    competitors: list[CompetitorProductProfile] = Field(default_factory=list)
+    experiment_loop: ExperimentLearningLoop
+    technical_feasibility: TechnicalFeasibility
+    agent_outputs: dict[str, str] = Field(default_factory=dict)
+    recommended_mvp_scope: dict[str, list[str]] = Field(default_factory=dict)
+    evidence_policy: list[str] = Field(default_factory=list)
+    markdown_report: str = ""
+    created_at: datetime = Field(default_factory=datetime.now)

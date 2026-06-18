@@ -1,4 +1,4 @@
-.PHONY: help install dev build deploy test clean
+.PHONY: help install dev dev-virtual-lab build deploy test clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -17,6 +17,9 @@ dev: ## Start both dev servers (use tmux or 2 terminals)
 	@echo "Run in separate terminals:"
 	@echo "  make dev-backend"
 	@echo "  make dev-frontend"
+
+dev-virtual-lab: ## Start backend + frontend for the virtual-lab flow
+	bash scripts/dev-virtual-lab.sh
 
 build: ## Build Docker images
 	docker compose build
